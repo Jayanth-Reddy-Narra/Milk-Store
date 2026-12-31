@@ -25,10 +25,12 @@
 
 @media (prefers-reduced-motion: reduce) {
 
+    /* No transitions at all: a near-zero duration still leaves a frame where opening modals count as hidden */
     *,
     *::before,
     *::after {
-        transition-duration: 0.01ms !important;
+        transition: none !important;
+        animation: none !important;
     }
 }
 
@@ -86,11 +88,20 @@ body {
     cursor: pointer;
 }
 
-.nav-link:hover,
-.nav-link:focus {
+.nav-link:hover {
     background-color: var(--bg-hover);
     color: var(--text-primary);
-    outline: none;
+}
+
+.nav-link:focus-visible,
+.tab:focus-visible,
+.pos-product:focus-visible,
+.close-modal:focus-visible,
+.snackbar-undo:focus-visible,
+input[type="checkbox"]:focus-visible,
+.file-btn:focus-within {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
 }
 
 .nav-link.active {
@@ -284,13 +295,18 @@ tbody tr:hover {
     align-items: center;
     z-index: 1000;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity var(--transition-fast);
+    /* Fade out, then switch to hidden once the fade has finished */
+    transition: opacity var(--transition-fast), visibility 0s linear 150ms;
 }
 
 .modal-overlay.active {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
+    /* Visible immediately on open so focus() works */
+    transition: opacity var(--transition-fast), visibility 0s;
 }
 
 .modal-content {
@@ -370,11 +386,9 @@ tbody tr:hover {
         flex-direction: column;
     }
 
+    /* On mobile the quick-nav dropdown replaces the sidebar */
     #sidebar {
-        width: 100%;
-        height: auto;
-        border-right: none;
-        border-bottom: 1px solid var(--border-color);
+        display: none;
     }
 
     .nav-links {
@@ -492,5 +506,800 @@ tbody tr:hover {
     to {
         bottom: 0;
         opacity: 0;
+    }
+}
+/* Visually hidden, still read by screen readers */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---- Shared helpers ---- */
+[hidden] {
+    display: none !important;
+}
+
+.small {
+    font-size: 0.75rem;
+}
+
+.text-danger {
+    color: var(--danger);
+}
+
+.text-success {
+    color: var(--success);
+}
+
+.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.btn-sm {
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: 0.875rem;
+}
+
+.btn-xs {
+    padding: 2px var(--spacing-sm);
+    font-size: 0.75rem;
+}
+
+.btn-lg {
+    padding: var(--spacing-md);
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.btn-pill {
+    border-radius: 20px;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.row-actions {
+    display: flex;
+    gap: var(--spacing-xs);
+    flex-wrap: wrap;
+}
+
+.divider {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: var(--spacing-md) 0;
+}
+
+.empty-state {
+    color: var(--text-secondary);
+    text-align: center;
+    padding: var(--spacing-xl);
+}
+
+.narrow {
+    max-width: 600px;
+}
+
+.danger-card {
+    border-color: var(--danger);
+}
+
+.flex-gap {
+    flex-wrap: wrap;
+}
+
+.file-btn {
+    margin: 0;
+    cursor: pointer;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin: 0;
+    white-space: nowrap;
+}
+
+.checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.checkbox-row label {
+    margin: 0;
+}
+
+input[type="checkbox"] {
+    width: auto;
+}
+
+.form-error {
+    color: var(--danger);
+    margin-top: var(--spacing-md);
+    font-size: 0.875rem;
+}
+
+/* ---- Layout pieces that used to be inline styles ---- */
+.quick-nav {
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.quick-nav-label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    margin-right: var(--spacing-md);
+    font-weight: bold;
+}
+
+.quick-nav-buttons {
+    display: flex;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+    flex-grow: 1;
+}
+
+.quick-nav-select {
+    display: none;
+    max-width: 200px;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.header-title h2 {
+    margin-bottom: 0;
+}
+
+.offline-banner {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: var(--danger);
+    border-bottom: 1px solid var(--danger);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    font-size: 0.875rem;
+}
+
+.login-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 999;
+    background: var(--bg-primary);
+    padding: var(--spacing-md);
+}
+
+.login-overlay.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+}
+
+.login-title {
+    color: var(--brand-accent);
+    margin-bottom: var(--spacing-lg);
+    text-align: center;
+}
+
+.login-card .btn-block {
+    margin-top: var(--spacing-md);
+}
+
+.toolbar {
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: var(--spacing-md);
+}
+
+.toolbar input[type="search"] {
+    max-width: 300px;
+    flex: 1 1 200px;
+}
+
+.toolbar .btn {
+    margin-left: auto;
+}
+
+.two-col {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.simple-list {
+    list-style: none;
+}
+
+.simple-list li {
+    padding: var(--spacing-sm);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+}
+
+.simple-list li:last-child {
+    border-bottom: none;
+}
+
+.simple-list .empty {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.badge-muted {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+    text-transform: uppercase;
+}
+
+tr.archived td {
+    color: var(--text-secondary);
+}
+
+tfoot td {
+    font-weight: bold;
+    border-top: 2px solid var(--border-color);
+}
+
+/* ---- Dashboard chart ---- */
+.chart-wrap {
+    position: relative;
+    height: 220px;
+    margin-top: var(--spacing-sm);
+}
+
+.chart-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* ---- POS ---- */
+.pos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.pos-product {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    text-align: left;
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+    min-width: 0;
+    transition: background-color var(--transition-fast);
+}
+
+.pos-product:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+}
+
+.pos-product:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pos-product-name {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: var(--spacing-xs);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pos-product-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: var(--spacing-sm);
+    gap: var(--spacing-xs);
+}
+
+.pos-product-price {
+    font-weight: bold;
+    color: var(--brand-accent);
+}
+
+.pos-cart-title {
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.cart-totals .flex-between {
+    margin-bottom: var(--spacing-sm);
+}
+
+.cart-grand-total {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: var(--spacing-sm) 0 var(--spacing-md);
+}
+
+.cart-item-info {
+    flex-grow: 1;
+    padding-right: var(--spacing-sm);
+}
+
+.cart-item-name {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.cart-qty {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.cart-line-total {
+    min-width: 80px;
+    text-align: right;
+    font-weight: bold;
+}
+
+/* ---- Reports ---- */
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0 var(--spacing-md);
+    margin-top: var(--spacing-md);
+}
+
+.tabs {
+    display: flex;
+    gap: var(--spacing-xs);
+    flex-wrap: wrap;
+    margin-bottom: var(--spacing-sm);
+}
+
+.tab {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-xs) var(--spacing-md);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.tab.active {
+    background-color: var(--brand-accent);
+    border-color: var(--brand-accent);
+    color: var(--text-accent);
+    font-weight: bold;
+}
+
+/* ---- Modals ---- */
+.narrow-modal {
+    max-width: 400px;
+}
+
+.confirm-message {
+    margin-bottom: var(--spacing-lg);
+}
+
+.snackbar-undo {
+    background: none;
+    border: none;
+    color: var(--brand-accent);
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+/* Privacy mode: hide every profit figure */
+body.privacy .profit-only {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .view-container {
+        padding: var(--spacing-md);
+    }
+
+    .toolbar .btn {
+        margin-left: 0;
+    }
+
+    .stat-card .value {
+        font-size: 1.5rem;
+    }
+}
+
+/* Grid gap already spaces cards; avoid doubling it */
+.dashboard-grid > .card {
+    margin-bottom: 0;
+}
+
+.btn {
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .dashboard-grid:not(.two-col) {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+}
+
+/* =====================================================================
+   Glass theme
+   Frosted translucent panels over a soft glowing backdrop. Layered on
+   top of the base styles above; falls back to solid panels when
+   backdrop-filter is unsupported or the user prefers less transparency.
+   ===================================================================== */
+:root {
+    --bg-primary: #0A0A0F;
+    --bg-hover: rgba(255, 255, 255, 0.08);
+    --border-color: rgba(255, 255, 255, 0.12);
+
+    --glass-bg: rgba(255, 255, 255, 0.055);
+    --glass-bg-strong: rgba(24, 24, 32, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-border-strong: rgba(255, 255, 255, 0.18);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    --glass-blur: blur(18px) saturate(140%);
+    --input-bg: rgba(0, 0, 0, 0.28);
+    --accent-glow: 0 0 0 1px rgba(253, 224, 71, 0.35), 0 6px 20px rgba(253, 224, 71, 0.25);
+    --radius-glass: 16px;
+}
+
+body {
+    background-color: var(--bg-primary);
+    isolation: isolate;
+}
+
+/* Backdrop: soft colour glows that drift very slowly */
+body::before {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(40% 35% at 18% 20%, rgba(253, 224, 71, 0.20), transparent 70%),
+        radial-gradient(35% 40% at 85% 80%, rgba(56, 189, 248, 0.18), transparent 70%),
+        radial-gradient(30% 30% at 60% 35%, rgba(168, 85, 247, 0.14), transparent 70%),
+        radial-gradient(25% 25% at 30% 85%, rgba(34, 197, 94, 0.10), transparent 70%);
+    filter: blur(20px);
+    animation: glass-drift 40s ease-in-out infinite alternate;
+}
+
+@keyframes glass-drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(-4%, 3%, 0) scale(1.08); }
+}
+
+/* ---- Glass surfaces ---- */
+#sidebar,
+.quick-nav,
+.card,
+.pos-cart,
+.login-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-highlight);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+}
+
+.card,
+.pos-cart,
+.login-card {
+    border-radius: var(--radius-glass);
+}
+
+#sidebar {
+    border-width: 0 1px 0 0;
+    border-radius: 0;
+}
+
+.quick-nav {
+    border-width: 0 0 1px 0;
+    box-shadow: none;
+}
+
+#main-content,
+.header {
+    background: transparent;
+}
+
+.header {
+    border-bottom-color: var(--glass-border);
+}
+
+/* Opaque so the app shell stays hidden before login, with its own copy of the glows */
+.login-overlay {
+    background:
+        radial-gradient(45% 40% at 20% 20%, rgba(253, 224, 71, 0.18), transparent 70%),
+        radial-gradient(40% 45% at 85% 85%, rgba(56, 189, 248, 0.16), transparent 70%),
+        radial-gradient(30% 30% at 65% 30%, rgba(168, 85, 247, 0.12), transparent 70%),
+        var(--bg-primary);
+}
+
+.login-card {
+    padding: var(--spacing-xl) var(--spacing-lg);
+    background: var(--glass-bg-strong);
+}
+
+/* Stronger, darker glass where text must stay readable over anything */
+.modal-content,
+#snackbar {
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), var(--glass-highlight);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+}
+
+.modal-content {
+    border-radius: 20px;
+}
+
+#snackbar {
+    border-radius: var(--radius-glass);
+}
+
+.modal-overlay {
+    background-color: rgba(5, 5, 10, 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+/* ---- Navigation ---- */
+.brand {
+    border-bottom-color: var(--glass-border);
+    text-shadow: 0 0 24px rgba(253, 224, 71, 0.35);
+}
+
+.nav-link {
+    border-radius: 12px;
+}
+
+.nav-link.active {
+    box-shadow: var(--accent-glow);
+}
+
+.nav-btn.active,
+.tab.active {
+    background: var(--brand-accent);
+    border-color: var(--brand-accent);
+    color: var(--text-accent);
+    box-shadow: var(--accent-glow);
+}
+
+/* ---- Buttons ---- */
+.btn {
+    border-radius: 12px;
+    transition: background-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-primary {
+    background: linear-gradient(180deg, #FEEA6B 0%, var(--brand-accent) 100%);
+    box-shadow: 0 4px 16px rgba(253, 224, 71, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #FFF08A 0%, #F5D63A 100%);
+    box-shadow: 0 6px 22px rgba(253, 224, 71, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.btn-secondary,
+.tab {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--glass-border);
+}
+
+.btn-secondary:hover:not(:disabled),
+.tab:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.btn-danger {
+    background: linear-gradient(180deg, #F87171 0%, var(--danger) 100%);
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.fab {
+    background: linear-gradient(180deg, #FEEA6B 0%, var(--brand-accent) 100%);
+    box-shadow: 0 8px 28px rgba(253, 224, 71, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ---- Inputs ---- */
+input,
+select,
+textarea {
+    background-color: var(--input-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--brand-accent);
+    box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.18);
+}
+
+select option {
+    background-color: #18181F;
+    color: var(--text-primary);
+}
+
+input:disabled {
+    opacity: 0.6;
+}
+
+/* ---- Dashboard ---- */
+.stat-card {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Thin accent line along the top edge of stat cards */
+.stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 16px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(253, 224, 71, 0.6), transparent);
+}
+
+.stat-card .value {
+    letter-spacing: -0.02em;
+}
+
+/* ---- Tables & lists ---- */
+th,
+td {
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+tbody tr {
+    transition: background-color var(--transition-fast);
+}
+
+tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.simple-list li {
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.badge-muted {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ---- POS ---- */
+/* No blur per tile: many blurred tiles are slow on phones; the cart and page panels carry the effect */
+.pos-product {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.pos-product:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(253, 224, 71, 0.45);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.pos-cart-title,
+.cart-totals,
+.cart-item {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ---- Misc ---- */
+.danger-card {
+    border-color: rgba(239, 68, 68, 0.45);
+}
+
+.offline-banner {
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+}
+
+/* ---- Fallbacks & preferences ---- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #sidebar,
+    .quick-nav,
+    .card,
+    .pos-cart,
+    .login-card,
+    .modal-content,
+    #snackbar {
+        background: rgba(24, 24, 32, 0.94);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    #sidebar,
+    .quick-nav,
+    .card,
+    .pos-cart,
+    .login-card,
+    .modal-content,
+    #snackbar {
+        background: #18181F;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    body::before {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::before {
+        animation: none;
+    }
+
+    .pos-product:hover:not(:disabled),
+    .btn:active:not(:disabled) {
+        transform: none;
+    }
+}
+
+/* Cancel buttons share .close-modal with the header × icon; keep them sized like other buttons */
+.btn.close-modal {
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+@media (max-width: 768px) {
+    .header {
+        padding: var(--spacing-sm) var(--spacing-md);
+    }
+
+    .header-title h2 {
+        font-size: 1.25rem;
     }
 }

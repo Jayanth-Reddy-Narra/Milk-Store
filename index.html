@@ -4,56 +4,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reddyagency - Streamline your dairy business</title>
+    <title>Reddyagency - Your dairy business, streamlined.</title>
     <link rel="stylesheet" href="styles.css">
     <meta name="theme-color" content="#121212">
-    <!-- Supabase SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Supabase SDK (pinned version) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 </head>
 
 <body>
 
     <aside id="sidebar">
         <div class="brand">Reddyagency</div>
-        <nav>
+        <nav aria-label="Main">
             <ul class="nav-links">
-                <li class="nav-item"><a tabindex="0" class="nav-link active" data-target="dashboard">Dashboard</a></li>
-                <li class="nav-item"><a tabindex="0" class="nav-link" data-target="checkout">Checkout (POS)</a></li>
-                <li class="nav-item"><a tabindex="0" class="nav-link" data-target="products">Products</a></li>
-                <li class="nav-item"><a tabindex="0" class="nav-link" data-target="suppliers">Suppliers</a></li>
-                <li class="nav-item"><a tabindex="0" class="nav-link" data-target="reports">Reports</a></li>
-                <li class="nav-item"><a tabindex="0" class="nav-link" data-target="settings">Settings</a></li>
+                <li class="nav-item"><a href="#dashboard" class="nav-link active" data-target="dashboard">Dashboard</a></li>
+                <li class="nav-item"><a href="#checkout" class="nav-link" data-target="checkout">Checkout (POS)</a></li>
+                <li class="nav-item"><a href="#products" class="nav-link" data-target="products">Products</a></li>
+                <li class="nav-item"><a href="#suppliers" class="nav-link" data-target="suppliers">Suppliers</a></li>
+                <li class="nav-item"><a href="#reports" class="nav-link" data-target="reports">Reports</a></li>
+                <li class="nav-item"><a href="#settings" class="nav-link" data-target="settings">Settings</a></li>
             </ul>
         </nav>
     </aside>
 
     <main id="main-content">
         <!-- QUICK GO TO NAV -->
-        <nav class="quick-nav"
-            style="background-color: var(--bg-secondary); border-bottom: 1px solid var(--border-color); padding: var(--spacing-sm) var(--spacing-lg); display: flex; align-items: center; justify-content: space-between;">
-            <div
-                style="font-size: 0.875rem; color: var(--text-secondary); white-space: nowrap; margin-right: 16px; font-weight: bold;">
-                Quick Go To:</div>
+        <nav class="quick-nav" aria-label="Quick navigation">
+            <div class="quick-nav-label">Quick Go To:</div>
 
             <!-- Desktop Buttons -->
-            <div class="quick-nav-buttons" style="display: flex; gap: 8px; flex-wrap: wrap; flex-grow: 1;">
-                <button class="btn btn-secondary nav-btn active" data-target="dashboard"
-                    style="padding: 4px 12px; font-size: 0.875rem;">Dashboard</button>
-                <button class="btn btn-secondary nav-btn" data-target="checkout"
-                    style="padding: 4px 12px; font-size: 0.875rem;">Checkout</button>
-                <button class="btn btn-secondary nav-btn" data-target="products"
-                    style="padding: 4px 12px; font-size: 0.875rem;">Products</button>
-                <button class="btn btn-secondary nav-btn" data-target="suppliers"
-                    style="padding: 4px 12px; font-size: 0.875rem;">Suppliers</button>
-                <button class="btn btn-secondary nav-btn" data-target="reports"
-                    style="padding: 4px 12px; font-size: 0.875rem;">Reports</button>
-                <button class="btn btn-secondary nav-btn" data-target="settings"
-                    style="padding: 4px 12px; font-size: 0.875rem;">Settings</button>
+            <div class="quick-nav-buttons">
+                <button class="btn btn-secondary btn-sm nav-btn active" data-target="dashboard">Dashboard</button>
+                <button class="btn btn-secondary btn-sm nav-btn" data-target="checkout">Checkout</button>
+                <button class="btn btn-secondary btn-sm nav-btn" data-target="products">Products</button>
+                <button class="btn btn-secondary btn-sm nav-btn" data-target="suppliers">Suppliers</button>
+                <button class="btn btn-secondary btn-sm nav-btn" data-target="reports">Reports</button>
+                <button class="btn btn-secondary btn-sm nav-btn" data-target="settings">Settings</button>
             </div>
 
             <!-- Mobile Select -->
-            <select id="quick-nav-select" class="quick-nav-select"
-                style="display: none; width: 100%; max-width: 200px;">
+            <label for="quick-nav-select" class="sr-only">Go to page</label>
+            <select id="quick-nav-select" class="quick-nav-select">
                 <option value="dashboard">Dashboard</option>
                 <option value="checkout">Checkout (POS)</option>
                 <option value="products">Products</option>
@@ -63,48 +54,48 @@
             </select>
         </nav>
 
+        <div id="offline-banner" class="offline-banner" role="alert" hidden>
+            You are offline. Sales and changes can't be saved until the connection is back.
+        </div>
+
         <header class="header">
-            <div style="display: flex; align-items: center; gap: 16px;">
-                <button id="btn-back" class="btn btn-secondary"
-                    style="display: none; padding: 4px 12px; font-size: 14px; border-radius: 20px;">&larr; Back</button>
-                <h2 id="current-view-title" style="margin-bottom: 0;">Dashboard</h2>
+            <div class="header-title">
+                <button id="btn-back" class="btn btn-secondary btn-sm btn-pill" hidden>&larr; Back</button>
+                <h2 id="current-view-title">Dashboard</h2>
             </div>
             <div id="header-actions">
-                <button id="btn-logout" class="btn btn-secondary"
-                    style="padding: 4px 12px; font-size: 14px;">Logout</button>
+                <button id="btn-logout" class="btn btn-secondary btn-sm">Logout</button>
             </div>
         </header>
 
         <!-- LOGIN VIEW (Overlay) -->
-        <section id="view-login" class="view-container active"
-            style="position: absolute; top:0; left:0; width:100%; height:100%; z-index: 9999; background: var(--bg-primary); display: flex; align-items: center; justify-content: center; flex-direction: column;">
-            <div class="card" style="width: 100%; max-width: 400px; text-align: center;">
-                <h2 style="color: var(--brand-accent); margin-bottom: 24px;">Reddyagency Log In</h2>
+        <section id="view-login" class="view-container active login-overlay" aria-labelledby="login-title">
+            <div class="card login-card">
+                <h2 id="login-title" class="login-title">Reddyagency Log In</h2>
                 <form id="login-form">
-                    <div class="form-group" style="text-align: left;">
-                        <label>Email</label>
-                        <input type="email" id="login-email" required>
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" autocomplete="email" required>
                     </div>
-                    <div class="form-group" style="text-align: left;">
-                        <label>Password</label>
-                        <input type="password" id="login-password" required>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" autocomplete="current-password" required>
                     </div>
-                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 16px;"
-                        id="btn-login-submit">Login</button>
-                    <p id="login-error" style="color: var(--danger); margin-top: 16px; font-size: 14px; display: none;">
-                    </p>
+                    <button type="submit" class="btn btn-primary btn-block" id="btn-login-submit">Login</button>
+                    <p id="login-error" class="form-error" role="alert" hidden></p>
                 </form>
             </div>
         </section>
 
         <!-- DASHBOARD VIEW -->
-        <section id="view-dashboard" class="view-container active">
+        <section id="view-dashboard" class="view-container" aria-label="Dashboard">
             <div class="dashboard-grid">
                 <div class="card stat-card">
                     <h3>Today's Sales</h3>
                     <div class="value" id="dash-today-sales">₹0.00</div>
+                    <div class="text-muted" id="dash-today-count">0 sales</div>
                 </div>
-                <div class="card stat-card" id="dash-profit-card">
+                <div class="card stat-card profit-only">
                     <h3>Today's Profit</h3>
                     <div class="value" id="dash-today-profit">₹0.00</div>
                 </div>
@@ -112,54 +103,67 @@
                     <h3>This Month's Sales</h3>
                     <div class="value" id="dash-month-sales">₹0.00</div>
                 </div>
+                <div class="card stat-card profit-only">
+                    <h3>This Month's Profit</h3>
+                    <div class="value" id="dash-month-profit">₹0.00</div>
+                    <div class="text-muted" id="dash-month-margin">Margin —</div>
+                </div>
             </div>
 
-            <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="card">
+                <h3>Sales — Last 14 Days</h3>
+                <div class="chart-wrap">
+                    <canvas id="dash-trend-chart" role="img" aria-label="Sales trend chart"></canvas>
+                </div>
+            </div>
+
+            <div class="dashboard-grid two-col">
                 <div class="card">
                     <h3>Low Stock Alerts</h3>
-                    <ul id="dash-low-stock" class="nav-links" style="padding: 0;">
-                        <li class="text-muted">No low stock items.</li>
-                    </ul>
+                    <ul id="dash-low-stock" class="simple-list"></ul>
                 </div>
                 <div class="card">
                     <h3>Top Selling Products Today</h3>
-                    <ul id="dash-top-products" class="nav-links" style="padding: 0;">
-                        <li class="text-muted">No sales yet today.</li>
-                    </ul>
+                    <ul id="dash-top-products" class="simple-list"></ul>
                 </div>
             </div>
         </section>
 
         <!-- CHECKOUT VIEW -->
-        <section id="view-checkout" class="view-container">
+        <section id="view-checkout" class="view-container" aria-label="Checkout">
             <div class="pos-layout">
                 <!-- Products Grid -->
                 <div>
                     <div class="form-group">
-                        <input type="text" id="pos-search" placeholder="Search products (Name, category...)">
+                        <label for="pos-search" class="sr-only">Search products</label>
+                        <input type="search" id="pos-search" placeholder="Search products (Name, category...)">
                     </div>
-                    <div class="dashboard-grid" id="pos-products-grid"
-                        style="grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));">
-                        <!-- Products injected here -->
-                    </div>
+                    <div class="pos-grid" id="pos-products-grid"></div>
+                    <div id="pos-empty" class="empty-state" hidden>No products to sell yet. Add products first.</div>
                 </div>
                 <!-- Cart -->
-                <div class="pos-cart">
-                    <h3 style="padding: 16px; border-bottom: 1px solid var(--border-color);">Current Sale</h3>
-                    <div class="cart-items" id="pos-cart-items">
-                        <div class="text-muted" style="text-align: center; padding: 20px;">Cart is empty</div>
-                    </div>
+                <div class="pos-cart" aria-label="Current sale">
+                    <h3 class="pos-cart-title">Current Sale</h3>
+                    <div class="cart-items" id="pos-cart-items"></div>
                     <div class="cart-totals">
-                        <div class="flex-between" style="margin-bottom: 8px;">
+                        <div class="flex-between">
                             <span>Total Items:</span>
                             <span id="pos-total-items">0</span>
                         </div>
-                        <div class="flex-between" style="margin-bottom: 16px; font-size: 1.5rem; font-weight: bold;">
+                        <div class="flex-between">
+                            <span>Subtotal:</span>
+                            <span id="pos-subtotal">₹0.00</span>
+                        </div>
+                        <div class="flex-between" id="pos-tax-row" hidden>
+                            <span id="pos-tax-label">Tax:</span>
+                            <span id="pos-tax-amount">₹0.00</span>
+                        </div>
+                        <div class="flex-between cart-grand-total">
                             <span>Total:</span>
-                            <span id="pos-total-amount">₹0.00</span>
+                            <span id="pos-total-amount" aria-live="polite">₹0.00</span>
                         </div>
                         <div class="form-group">
-                            <label>Payment Method</label>
+                            <label for="pos-payment-method">Payment Method</label>
                             <select id="pos-payment-method">
                                 <option value="cash">Cash</option>
                                 <option value="upi">UPI</option>
@@ -167,145 +171,193 @@
                                 <option value="credit">Credit</option>
                             </select>
                         </div>
-                        <button class="btn btn-primary" style="width: 100%; padding: 16px;" id="btn-complete-sale"
-                            disabled>Complete Sale</button>
+                        <button class="btn btn-primary btn-block btn-lg" id="btn-complete-sale" disabled>Complete Sale</button>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- PRODUCTS VIEW -->
-        <section id="view-products" class="view-container">
-            <div class="flex-between" style="margin-bottom: 16px;">
-                <input type="text" id="product-search" placeholder="Search products..." style="max-width: 300px;">
-                <button class="btn btn-primary" id="btn-add-product">Add Product</button>
+        <section id="view-products" class="view-container" aria-label="Products">
+            <div class="toolbar">
+                <label for="product-search" class="sr-only">Search products</label>
+                <input type="search" id="product-search" placeholder="Search products...">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="product-show-archived"> Show archived
+                </label>
+                <button class="btn btn-primary admin-only" id="btn-add-product">Add Product</button>
             </div>
             <div class="card table-container">
                 <table id="products-table">
                     <thead>
                         <tr>
-                            <th>Name</th>
-                            <th>Category</th>
-                            <th>Price</th>
-                            <th>Stock</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Price</th>
+                            <th scope="col">Stock</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"><span class="sr-only">Actions</span></th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <!-- Product rows via JS -->
-                    </tbody>
+                    <tbody></tbody>
                 </table>
-                <div id="products-empty" class="text-muted" style="text-align: center; padding: 32px; display: none;">No
-                    products found. Add one to get started.</div>
+                <div id="products-empty" class="empty-state" hidden>No products found. Add one to get started.</div>
             </div>
         </section>
 
         <!-- SUPPLIERS VIEW -->
-        <section id="view-suppliers" class="view-container">
-            <div class="flex-between" style="margin-bottom: 16px;">
-                <input type="text" id="supplier-search" placeholder="Search suppliers..." style="max-width: 300px;">
+        <section id="view-suppliers" class="view-container" aria-label="Suppliers">
+            <div class="toolbar">
+                <label for="supplier-search" class="sr-only">Search suppliers</label>
+                <input type="search" id="supplier-search" placeholder="Search suppliers...">
                 <button class="btn btn-primary" id="btn-add-supplier">Add Supplier</button>
             </div>
             <div class="card table-container">
                 <table id="suppliers-table">
                     <thead>
                         <tr>
-                            <th>Name</th>
-                            <th>Phone</th>
-                            <th>Address</th>
-                            <th>Notes</th>
-                            <th>Actions</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Phone</th>
+                            <th scope="col">Address</th>
+                            <th scope="col">Products</th>
+                            <th scope="col">Notes</th>
+                            <th scope="col"><span class="sr-only">Actions</span></th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <!-- Rows via JS -->
-                    </tbody>
+                    <tbody></tbody>
                 </table>
-                <div id="suppliers-empty" class="text-muted" style="text-align: center; padding: 32px; display: none;">
-                    No suppliers found.</div>
+                <div id="suppliers-empty" class="empty-state" hidden>No suppliers found.</div>
             </div>
         </section>
 
         <!-- REPORTS VIEW -->
-        <section id="view-reports" class="view-container">
+        <section id="view-reports" class="view-container" aria-label="Reports">
             <div class="card">
-                <h3>Sales Report Filters</h3>
-                <div class="dashboard-grid">
+                <h3>Filters</h3>
+                <form id="report-filters" class="filter-grid">
                     <div class="form-group">
-                        <label>Date Range</label>
+                        <label for="report-date-range">Date Range</label>
                         <select id="report-date-range">
                             <option value="today">Today</option>
                             <option value="yesterday">Yesterday</option>
                             <option value="this_week">This Week</option>
-                            <option value="this_month">This Month</option>
+                            <option value="this_month" selected>This Month</option>
+                            <option value="last_month">Last Month</option>
+                            <option value="custom">Custom…</option>
                             <option value="all">All Time</option>
                         </select>
                     </div>
+                    <div class="form-group custom-range" hidden>
+                        <label for="report-from">From</label>
+                        <input type="date" id="report-from">
+                    </div>
+                    <div class="form-group custom-range" hidden>
+                        <label for="report-to">To</label>
+                        <input type="date" id="report-to">
+                    </div>
+                    <div class="form-group">
+                        <label for="report-product">Product</label>
+                        <select id="report-product"><option value="">All products</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-category">Category</label>
+                        <select id="report-category"><option value="">All categories</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-payment">Payment Method</label>
+                        <select id="report-payment">
+                            <option value="">All methods</option>
+                            <option value="cash">Cash</option>
+                            <option value="upi">UPI</option>
+                            <option value="card">Card</option>
+                            <option value="credit">Credit</option>
+                        </select>
+                    </div>
+                </form>
+                <p id="report-filter-note" class="text-muted small" hidden>
+                    Product/category filter active: revenue and profit count only the matching items (before tax).
+                </p>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card stat-card">
+                    <h3>Revenue</h3>
+                    <div class="value" id="report-sum-revenue">₹0.00</div>
+                    <div class="text-muted" id="report-sum-tax"></div>
+                </div>
+                <div class="card stat-card profit-only">
+                    <h3>Profit</h3>
+                    <div class="value" id="report-sum-profit">₹0.00</div>
+                    <div class="text-muted" id="report-sum-margin"></div>
+                </div>
+                <div class="card stat-card">
+                    <h3>Items Sold</h3>
+                    <div class="value" id="report-sum-items">0</div>
+                </div>
+                <div class="card stat-card">
+                    <h3>Sales</h3>
+                    <div class="value" id="report-sum-count">0</div>
                 </div>
             </div>
-            <div class="card table-container">
+
+            <div class="tabs" role="tablist" aria-label="Report views">
+                <button class="tab active" role="tab" aria-selected="true" aria-controls="report-panel" data-report="sales">Sales</button>
+                <button class="tab" role="tab" aria-selected="false" aria-controls="report-panel" data-report="daily" tabindex="-1">Daily</button>
+                <button class="tab" role="tab" aria-selected="false" aria-controls="report-panel" data-report="monthly" tabindex="-1">Monthly</button>
+                <button class="tab" role="tab" aria-selected="false" aria-controls="report-panel" data-report="categories" tabindex="-1">Profit by Category</button>
+                <button class="tab" role="tab" aria-selected="false" aria-controls="report-panel" data-report="products" tabindex="-1">Product Performance</button>
+            </div>
+            <div class="card table-container" id="report-panel" role="tabpanel">
                 <table id="reports-table">
-                    <thead>
-                        <tr>
-                            <th>Date/Time</th>
-                            <th>Sale ID</th>
-                            <th>Items</th>
-                            <th>Method</th>
-                            <th>Amount</th>
-                            <th class="profit-col">Profit</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Rows via JS -->
-                    </tbody>
-                    <tfoot style="font-weight: bold; border-top: 2px solid var(--border-color);">
-                        <tr>
-                            <td colspan="4" style="text-align: right;">Totals:</td>
-                            <td id="report-total-amount">₹0.00</td>
-                            <td class="profit-col" id="report-total-profit">₹0.00</td>
-                        </tr>
-                    </tfoot>
+                    <thead></thead>
+                    <tbody></tbody>
+                    <tfoot></tfoot>
                 </table>
-                <div id="reports-empty" class="text-muted" style="text-align: center; padding: 32px; display: none;">No
-                    sales found for this period.</div>
+                <div id="reports-empty" class="empty-state" hidden>No sales found for these filters.</div>
             </div>
         </section>
 
         <!-- SETTINGS VIEW -->
-        <section id="view-settings" class="view-container">
-            <div class="card" style="max-width: 600px;">
+        <section id="view-settings" class="view-container" aria-label="Settings">
+            <div class="card narrow">
                 <h3>Store Settings</h3>
-                <br>
+                <p class="text-muted small">Shared by every device and user.</p>
                 <form id="settings-form">
                     <div class="form-group">
-                        <label>Business Name</label>
-                        <input type="text" id="setting-business-name" value="Reddyagency">
+                        <label for="setting-business-name">Business Name</label>
+                        <input type="text" id="setting-business-name" required maxlength="80">
                     </div>
                     <div class="form-group">
-                        <label>Currency Symbol</label>
-                        <input type="text" id="setting-currency" value="₹">
+                        <label for="setting-currency">Currency Symbol</label>
+                        <input type="text" id="setting-currency" required maxlength="5">
                     </div>
-                    <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
-                        <input type="checkbox" id="setting-privacy" style="width: auto;">
-                        <label style="margin: 0;">Hide Profit Visibility (Privacy Mode)</label>
+                    <div class="form-group">
+                        <label for="setting-tax">Tax % (added on top of prices, 0 for none)</label>
+                        <input type="number" id="setting-tax" min="0" max="100" step="0.01" required>
                     </div>
-                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                    <button type="submit" class="btn btn-primary">Save Store Settings</button>
                 </form>
             </div>
-            <div class="card" style="max-width: 600px; border-color: var(--danger);">
-                <h3 style="color: var(--danger);">Data Management</h3>
-                <p class="text-muted" style="margin-bottom: 16px;">Export your data for backup or accounting. Import
-                    data to restore.</p>
+            <div class="card narrow">
+                <h3>This Device</h3>
+                <div class="form-group checkbox-row">
+                    <input type="checkbox" id="setting-privacy">
+                    <label for="setting-privacy">Hide profit on this device (Privacy Mode)</label>
+                </div>
+            </div>
+            <div class="card narrow danger-card">
+                <h3 class="text-danger">Data Management</h3>
+                <p class="text-muted">Export for accounting or backup. Import adds products and suppliers from a backup file.</p>
                 <div class="flex-gap">
-                    <button class="btn btn-secondary" id="btn-export-data">Export Data</button>
-                    <!-- Fake file input for styling -->
-                    <label class="btn btn-secondary" style="margin: 0; cursor: pointer;">
-                        Import Data
-                        <input type="file" id="input-import-data" accept=".json" style="display: none;">
+                    <button class="btn btn-secondary" id="btn-export-sales-csv">Export Sales (CSV)</button>
+                    <button class="btn btn-secondary" id="btn-export-inventory-csv">Export Inventory (CSV)</button>
+                    <button class="btn btn-secondary" id="btn-export-data">Full Backup (JSON)</button>
+                    <label class="btn btn-secondary file-btn">
+                        Import Backup
+                        <input type="file" id="input-import-data" accept=".json,application/json" class="sr-only">
                     </label>
                 </div>
-                <hr style="border: none; border-top: 1px solid var(--border-color); margin: 16px 0;">
+                <hr class="divider">
                 <button class="btn btn-danger" id="btn-clear-data">Reset All Data</button>
             </div>
         </section>
@@ -315,22 +367,22 @@
     <button class="fab" id="fab-checkout" aria-label="New Sale">+</button>
 
     <!-- PRODUCT MODAL -->
-    <div class="modal-overlay" id="modal-product" aria-hidden="true">
+    <div class="modal-overlay" inert id="modal-product" aria-hidden="true">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
             <div class="modal-header">
                 <h2 id="modal-product-title">Add Product</h2>
-                <button class="close-modal" aria-label="Close modal">&times;</button>
+                <button class="close-modal" aria-label="Close">&times;</button>
             </div>
             <form id="product-form">
                 <input type="hidden" id="prod-id">
                 <div class="form-group">
                     <label for="prod-name">Name *</label>
-                    <input type="text" id="prod-name" required>
+                    <input type="text" id="prod-name" required maxlength="120">
                 </div>
                 <div class="dashboard-grid">
                     <div class="form-group">
-                        <label for="prod-category">Category</label>
-                        <input type="text" id="prod-category" list="categories-list" required>
+                        <label for="prod-category">Category *</label>
+                        <input type="text" id="prod-category" list="categories-list" required maxlength="60">
                         <datalist id="categories-list">
                             <option value="Milk"></option>
                             <option value="Curd"></option>
@@ -352,28 +404,28 @@
                 <div class="dashboard-grid">
                     <div class="form-group">
                         <label for="prod-cost">Cost Price *</label>
-                        <input type="number" id="prod-cost" step="0.01" min="0" required>
+                        <input type="number" id="prod-cost" step="0.01" min="0.01" required>
                     </div>
                     <div class="form-group">
                         <label for="prod-selling">Selling Price *</label>
-                        <input type="number" id="prod-selling" step="0.01" min="0" required>
+                        <input type="number" id="prod-selling" step="0.01" min="0.01" required>
                     </div>
                 </div>
                 <div class="dashboard-grid">
                     <div class="form-group">
                         <label for="prod-stock">Current Stock *</label>
-                        <input type="number" id="prod-stock" min="0" required>
+                        <input type="number" id="prod-stock" min="0" step="any" required aria-describedby="prod-stock-hint">
+                        <small id="prod-stock-hint" class="text-muted" hidden>Use "Adjust" in the product list to change stock.</small>
                     </div>
                     <div class="form-group">
                         <label for="prod-threshold">Low Stock Threshold</label>
-                        <input type="number" id="prod-threshold" min="0" value="5">
+                        <input type="number" id="prod-threshold" min="0" step="any" value="5">
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="prod-supplier">Supplier</label>
                     <select id="prod-supplier">
                         <option value="">None</option>
-                        <!-- Injected via JS -->
                     </select>
                 </div>
                 <div class="flex-between">
@@ -384,30 +436,73 @@
         </div>
     </div>
 
+    <!-- STOCK ADJUSTMENT MODAL -->
+    <div class="modal-overlay" inert id="modal-adjust" aria-hidden="true">
+        <div class="modal-content narrow-modal" role="dialog" aria-modal="true" aria-labelledby="modal-adjust-title">
+            <div class="modal-header">
+                <h2 id="modal-adjust-title">Adjust Stock</h2>
+                <button class="close-modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="adjust-form">
+                <input type="hidden" id="adj-id">
+                <p id="adj-current" class="text-muted"></p>
+                <div class="form-group">
+                    <label for="adj-direction">Change</label>
+                    <select id="adj-direction">
+                        <option value="1">Add stock (+)</option>
+                        <option value="-1">Remove stock (−)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="adj-qty">Quantity *</label>
+                    <input type="number" id="adj-qty" min="0.001" step="any" required>
+                </div>
+                <div class="form-group">
+                    <label for="adj-reason">Reason *</label>
+                    <select id="adj-reason" required>
+                        <option value="received">Received from supplier</option>
+                        <option value="damaged">Damaged</option>
+                        <option value="expired">Expired</option>
+                        <option value="returned">Customer return</option>
+                        <option value="correction">Count correction</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="adj-note">Note</label>
+                    <input type="text" id="adj-note" maxlength="200">
+                </div>
+                <div class="flex-between">
+                    <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Adjustment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- SUPPLIER MODAL -->
-    <div class="modal-overlay" id="modal-supplier" aria-hidden="true">
+    <div class="modal-overlay" inert id="modal-supplier" aria-hidden="true">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-supplier-title">
             <div class="modal-header">
                 <h2 id="modal-supplier-title">Add Supplier</h2>
-                <button class="close-modal" aria-label="Close modal">&times;</button>
+                <button class="close-modal" aria-label="Close">&times;</button>
             </div>
             <form id="supplier-form">
                 <input type="hidden" id="sup-id">
                 <div class="form-group">
                     <label for="sup-name">Name *</label>
-                    <input type="text" id="sup-name" required>
+                    <input type="text" id="sup-name" required maxlength="120">
                 </div>
                 <div class="form-group">
                     <label for="sup-phone">Phone</label>
-                    <input type="text" id="sup-phone">
+                    <input type="tel" id="sup-phone" maxlength="30" autocomplete="off">
                 </div>
                 <div class="form-group">
                     <label for="sup-address">Address</label>
-                    <textarea id="sup-address" rows="2"></textarea>
+                    <textarea id="sup-address" rows="2" maxlength="300"></textarea>
                 </div>
                 <div class="form-group">
                     <label for="sup-notes">Notes</label>
-                    <textarea id="sup-notes" rows="2"></textarea>
+                    <textarea id="sup-notes" rows="2" maxlength="500"></textarea>
                 </div>
                 <div class="flex-between">
                     <button type="button" class="btn btn-secondary close-modal">Cancel</button>
@@ -418,12 +513,12 @@
     </div>
 
     <!-- CONFIRMATION MODAL -->
-    <div class="modal-overlay" id="modal-confirm" aria-hidden="true">
-        <div class="modal-content" role="dialog" aria-modal="true" style="max-width: 400px;">
+    <div class="modal-overlay" inert id="modal-confirm" aria-hidden="true">
+        <div class="modal-content narrow-modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-confirm-title" aria-describedby="modal-confirm-message">
             <div class="modal-header">
                 <h2 id="modal-confirm-title">Confirm</h2>
             </div>
-            <p id="modal-confirm-message" style="margin-bottom: 24px;">Are you sure?</p>
+            <p id="modal-confirm-message" class="confirm-message">Are you sure?</p>
             <div class="flex-between">
                 <button type="button" class="btn btn-secondary" id="confirm-cancel">Cancel</button>
                 <button type="button" class="btn btn-danger" id="confirm-ok">Yes, proceed</button>
@@ -432,7 +527,7 @@
     </div>
 
     <!-- SNACKBAR / TOAST -->
-    <div id="snackbar">Message</div>
+    <div id="snackbar" role="status" aria-live="polite"></div>
 
     <script src="utils.js"></script>
     <script src="storage.js"></script>
