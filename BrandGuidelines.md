@@ -1,7 +1,11 @@
 # Brand Guidelines: Reddyagency
 
 ## Brand Summary
-Reddyagency is a premium business management tool for small milk shop owners. Its look is **dark glass**: frosted, translucent panels floating over a near-black backdrop lit by soft colour glows, with Dairy Yellow reserved for the actions that matter. The goal is a mobile-first, practical and fast experience that feels modern and calm without getting in the way of the work: high contrast, readable at a glance, no decoration that costs clarity or speed.
+Reddyagency is a premium business management tool for small milk shop owners. It ships with two themes, chosen per device:
+- **Night Glass** (default): frosted, translucent panels floating over a near-black backdrop lit by soft colour glows, with Dairy Yellow reserved for the actions that matter.
+- **Milk Store**: light and fresh, with milk-white glass panels on a pale carton-blue backdrop, carton blue for actions, butter yellow for small highlights and a wave of milk along the bottom of the screen.
+
+Both share the same milk-drop logo, layout, spacing and components. The goal is a mobile-first, practical and fast experience that feels modern and calm without getting in the way of the work: high contrast, readable at a glance, no decoration that costs clarity or speed.
 
 ## Selected Name and Tagline
 **Name:** Reddyagency
@@ -40,6 +44,31 @@ Four large, heavily blurred radial gradients behind everything. They give the gl
 - Violet `rgba(168,85,247,0.14)`, upper centre
 - Green `rgba(34,197,94,0.10)`, bottom left
 
+### Milk Store theme
+Applied with `<html data-theme="milk">`. In this theme the accent token (`--brand-accent`) is **carton blue**, so every accent text, focus ring and active state turns blue and stays readable on white. Butter yellow is used only for small highlights.
+
+| Token | Value | Use |
+|---|---|---|
+| Background | `#EEF4FB` (Pale Carton Blue) | Page backdrop |
+| Text Primary | `#1E2B45` (Carton Navy) | Body text, headings |
+| Text Secondary | `#56627A` | Labels, muted text |
+| Accent | `#1D4ED8` (Carton Blue), gradient `#3B82F6 → #1D4ED8` | Primary buttons, active nav and tabs, focus rings, prices |
+| Text on Accent | `#FFFFFF` | Text on blue buttons |
+| Butter | `#FACC15` | Stat-card top stripe, Undo link in toasts |
+| Success | `#15803D` | Profit figures (darker green for contrast on white) |
+| Danger | `#DC2626` | Delete buttons, errors |
+| Milk glass | `rgba(255,255,255,0.72)`, blur 16px | Cards, sidebar, cart |
+| Milk glass (strong) | `rgba(255,255,255,0.92)` | Modals, login card |
+| Glass border | `rgba(30,43,69,0.08)` | Panel edges, dividers |
+| Shadow | `0 8px 28px rgba(29,78,216,0.08)` | Soft blue-tinted lift |
+| Toasts | Solid `#1E2B45`, white text | Stay dark for contrast on the light page |
+
+**Backdrop:** a butter glow top left, a sky-blue glow top right and a pale blue glow lower right, with two layered white **milk waves** fixed along the bottom edge (an inline SVG, ~150px tall).
+
+**Charts:** bars fade from `#2563EB` to `rgba(37,99,235,0.15)`.
+
+**Switching:** a moon / milk-bottle button in the header (available to every role) and a picker with previews in Settings → This Device. The choice is saved per device and applied before first paint so the page never flashes the wrong theme.
+
 ## Typography
 - **Font Family:** System Font Stack (`-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif`)
 - **Headings:** Bold, clear, tight letter-spacing (Base: 1.5rem to 2rem; 1.25rem page titles on mobile)
@@ -71,6 +100,10 @@ Four large, heavily blurred radial gradients behind everything. They give the gl
 - **Charts:** Bars fade from Dairy Yellow at the top to `rgba(253,224,71,0.25)` at the base, with 6px rounded top corners. Axis lines use the glass border colour.
 - **Toasts:** Strong glass, 16px radius, centred at the bottom.
 
+## Logo
+- A solid **milk drop** with a small curved highlight, shown before the business name in the sidebar and on the login card.
+- Takes the theme's accent colour (Dairy Yellow in Night Glass, Carton Blue in Milk Store), 26x26px.
+
 ## Iconography
 - Line-style icons.
 - Thickness: 2px.
@@ -94,6 +127,7 @@ Four large, heavily blurred radial gradients behind everything. They give the gl
 - [x] `(prefers-reduced-transparency: reduce)`: glass becomes solid `#18181F` and the backdrop glows are removed.
 - [x] Browsers without `backdrop-filter` get near-opaque panels `rgba(24,24,32,0.94)`.
 - [x] Closed modals are `inert`, so keyboard and screen-reader users can't reach them.
+- [x] Both themes set `color-scheme` (dark / light) so native controls, scrollbars and date pickers match.
 
 ## CSS Variables Block
 ```css

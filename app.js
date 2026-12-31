@@ -104,13 +104,35 @@ function formatAmt(num) {
 function applySettings() {
     const settings = DB.getSettings();
     document.title = settings.businessName || 'Reddyagency';
-    document.querySelector('#sidebar .brand').textContent = settings.businessName || 'Reddyagency';
+    document.querySelector('#sidebar .brand-name').textContent = settings.businessName || 'Reddyagency';
     document.body.classList.toggle('privacy', settings.privacyMode);
+    applyTheme();
 
     document.getElementById('setting-business-name').value = settings.businessName;
     document.getElementById('setting-currency').value = settings.currency;
     document.getElementById('setting-tax').value = settings.taxPercent;
     document.getElementById('setting-privacy').checked = settings.privacyMode;
+}
+
+const THEME_META_COLOR = { glass: '#0A0A0F', milk: '#EEF4FB' };
+const THEME_LABEL = { glass: 'Night Glass', milk: 'Milk Store' };
+
+// Per-device theme: sets <html data-theme>, syncs the picker and header toggle, redraws the chart
+function applyTheme() {
+    const theme = DB.getSettings().theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', THEME_META_COLOR[theme]);
+
+    document.querySelectorAll('input[name="theme"]').forEach(r => { r.checked = r.value === theme; });
+    const other = theme === 'milk' ? 'glass' : 'milk';
+    document.getElementById('btn-theme').setAttribute('aria-label', `Switch to ${THEME_LABEL[other]} theme`);
+
+    if (document.getElementById('view-dashboard').classList.contains('active')) drawTrendChart(lastTrendDays);
+}
+
+function setTheme(theme) {
+    DB.saveDeviceSettings({ theme });
+    applyTheme();
 }
 
 // --- NAVIGATION ---
@@ -265,7 +287,8 @@ function drawTrendChart(days) {
     ctx.clearRect(0, 0, rect.width, rect.height);
 
     const css = getComputedStyle(document.documentElement);
-    const accent = css.getPropertyValue('--brand-accent').trim();
+    const accent = css.getPropertyValue('--chart-bar').trim();
+    const accentBase = css.getPropertyValue('--chart-bar-base').trim();
     const muted = css.getPropertyValue('--text-secondary').trim();
     const border = css.getPropertyValue('--border-color').trim();
 
@@ -292,7 +315,7 @@ function drawTrendChart(days) {
     // Bars fade from the accent colour to a translucent base, with rounded tops
     const barFill = ctx.createLinearGradient(0, pad.top, 0, pad.top + h);
     barFill.addColorStop(0, accent);
-    barFill.addColorStop(1, 'rgba(253, 224, 71, 0.25)');
+    barFill.addColorStop(1, accentBase);
 
     ctx.textAlign = 'center';
     days.forEach((d, i) => {
@@ -1073,6 +1096,15 @@ function initSettings() {
         applySettings();
         showToast(e.target.checked ? 'Profit hidden on this device' : 'Profit visible on this device');
     });
+
+    // Theme: picker in Settings and the header toggle (staff can't open Settings, so the toggle is always there)
+    document.querySelectorAll('input[name="theme"]').forEach(radio => {
+        radio.addEventListener('change', (e) => setTheme(e.target.value));
+    });
+    document.getElementById('btn-theme').addEventListener('click', () => {
+        setTheme(DB.getSettings().theme === 'milk' ? 'glass' : 'milk');
+    });
+    applyTheme();
 
     const dateStamp = () => dayKey(new Date());
     const csvDateTime = (iso) => {

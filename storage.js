@@ -17,13 +17,17 @@ let authListenerRegistered = false;
 // Privacy mode is per device (localStorage).
 const DEVICE_SETTINGS_KEY = 'milkStore:settings';
 const DEFAULT_STORE_SETTINGS = { businessName: "Reddyagency", currency: "₹", taxPercent: 0 };
-const DEFAULT_DEVICE_SETTINGS = { privacyMode: false };
+const THEMES = ['glass', 'milk'];
+const DEFAULT_DEVICE_SETTINGS = { privacyMode: false, theme: 'glass' };
 
 function loadDeviceSettings() {
     try {
         const saved = JSON.parse(localStorage.getItem(DEVICE_SETTINGS_KEY));
         if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-            return { privacyMode: saved.privacyMode === true };
+            return {
+                privacyMode: saved.privacyMode === true,
+                theme: THEMES.includes(saved.theme) ? saved.theme : DEFAULT_DEVICE_SETTINGS.theme
+            };
         }
     } catch {
         // Corrupted or unavailable storage: fall back to defaults

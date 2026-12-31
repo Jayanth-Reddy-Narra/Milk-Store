@@ -978,6 +978,126 @@ body.privacy .profit-only {
     --input-bg: rgba(0, 0, 0, 0.28);
     --accent-glow: 0 0 0 1px rgba(253, 224, 71, 0.35), 0 6px 20px rgba(253, 224, 71, 0.25);
     --radius-glass: 16px;
+    --chart-bar: #FDE047;
+    --chart-bar-base: rgba(253, 224, 71, 0.25);
+    color-scheme: dark;
+}
+
+/* Milk-drop logo next to the business name */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.brand-logo {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    fill: currentColor;
+}
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+.btn-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#header-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+}
+
+/* Theme toggle shows the theme you would switch TO */
+.icon-to-glass,
+:root[data-theme="milk"] .icon-to-milk {
+    display: none;
+}
+
+:root[data-theme="milk"] .icon-to-glass {
+    display: block;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--brand-accent);
+}
+
+/* Theme picker in Settings */
+.theme-picker {
+    border: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+}
+
+.theme-picker legend {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin-bottom: var(--spacing-sm);
+}
+
+.theme-option {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    margin: 0;
+    padding: var(--spacing-sm);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    cursor: pointer;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.theme-option:has(input:checked) {
+    border-color: var(--brand-accent);
+    box-shadow: var(--accent-glow);
+}
+
+.theme-option:focus-within {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+}
+
+.theme-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.theme-swatch {
+    display: block;
+    height: 56px;
+    border-radius: 10px;
+    border: 1px solid rgba(127, 127, 127, 0.25);
+}
+
+.swatch-glass {
+    background:
+        radial-gradient(60% 80% at 20% 20%, rgba(253, 224, 71, 0.45), transparent 70%),
+        radial-gradient(60% 80% at 90% 90%, rgba(56, 189, 248, 0.4), transparent 70%),
+        #0A0A0F;
+}
+
+.swatch-milk {
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' d='M0 18c30 8 60 10 100 4s70-8 100 0v18H0z'/%3E%3C/svg%3E") bottom / 100% 22px no-repeat,
+        linear-gradient(180deg, #DCEBFF 0%, #F3F8FF 100%);
 }
 
 body {
@@ -1302,4 +1422,257 @@ tbody tr:hover {
     .header-title h2 {
         font-size: 1.25rem;
     }
+}
+
+/* =====================================================================
+   Milk Store theme  (<html data-theme="milk">)
+   Light and fresh: milk-white panels on a pale carton-blue backdrop,
+   carton blue as the accent, butter yellow for small highlights and a
+   wave of milk along the bottom of the screen.
+   ===================================================================== */
+:root[data-theme="milk"] {
+    --bg-primary: #EEF4FB;
+    --bg-hover: rgba(29, 78, 216, 0.06);
+    --text-primary: #1E2B45;
+    --text-secondary: #56627A;
+    --brand-accent: #1D4ED8;
+    --text-accent: #FFFFFF;
+    --butter: #FACC15;
+    --success: #15803D;
+    --danger: #DC2626;
+    --border-color: rgba(30, 43, 69, 0.12);
+
+    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-bg-strong: rgba(255, 255, 255, 0.92);
+    --glass-border: rgba(30, 43, 69, 0.08);
+    --glass-border-strong: rgba(30, 43, 69, 0.12);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --glass-shadow: 0 8px 28px rgba(29, 78, 216, 0.08);
+    --glass-blur: blur(16px) saturate(160%);
+    --input-bg: #FFFFFF;
+    --accent-glow: 0 0 0 1px rgba(29, 78, 216, 0.25), 0 6px 18px rgba(29, 78, 216, 0.22);
+    --chart-bar: #2563EB;
+    --chart-bar-base: rgba(37, 99, 235, 0.15);
+    color-scheme: light;
+}
+
+/* Backdrop: soft butter and sky light over pale blue */
+:root[data-theme="milk"] body::before {
+    background:
+        radial-gradient(40% 35% at 15% 10%, rgba(250, 204, 21, 0.22), transparent 70%),
+        radial-gradient(45% 40% at 90% 15%, rgba(96, 165, 250, 0.28), transparent 70%),
+        radial-gradient(40% 40% at 70% 70%, rgba(191, 219, 254, 0.45), transparent 70%);
+}
+
+/* Milk wave along the bottom edge */
+:root[data-theme="milk"] body::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 150px;
+    z-index: -1;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='0.55' d='M0 64c120 22 240 34 360 26s240-36 360-38 240 24 360 34 240-6 360-22v96H0z'/%3E%3Cpath fill='%23ffffff' d='M0 100c140 20 260 26 380 16s230-30 350-28 250 26 370 30 220-10 340-22v64H0z'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+}
+
+:root[data-theme="milk"] .login-overlay {
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='0.55' d='M0 64c120 22 240 34 360 26s240-36 360-38 240 24 360 34 240-6 360-22v96H0z'/%3E%3Cpath fill='%23ffffff' d='M0 100c140 20 260 26 380 16s230-30 350-28 250 26 370 30 220-10 340-22v64H0z'/%3E%3C/svg%3E") bottom / 100% 180px no-repeat,
+        radial-gradient(45% 40% at 20% 15%, rgba(250, 204, 21, 0.22), transparent 70%),
+        radial-gradient(45% 45% at 85% 20%, rgba(96, 165, 250, 0.3), transparent 70%),
+        linear-gradient(180deg, #DCEBFF 0%, var(--bg-primary) 60%);
+}
+
+/* ---- Branding ---- */
+:root[data-theme="milk"] .brand {
+    text-shadow: none;
+}
+
+:root[data-theme="milk"] .brand-logo {
+    filter: drop-shadow(0 2px 4px rgba(29, 78, 216, 0.25));
+}
+
+/* ---- Buttons & active states: carton blue ---- */
+:root[data-theme="milk"] .btn-primary,
+:root[data-theme="milk"] .fab {
+    background: linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(29, 78, 216, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+:root[data-theme="milk"] .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #2F74EA 0%, #1E40AF 100%);
+    box-shadow: 0 6px 20px rgba(29, 78, 216, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+:root[data-theme="milk"] .nav-link.active,
+:root[data-theme="milk"] .nav-btn.active,
+:root[data-theme="milk"] .tab.active {
+    background: linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%);
+    border-color: #1D4ED8;
+    color: #FFFFFF;
+}
+
+:root[data-theme="milk"] .btn-secondary,
+:root[data-theme="milk"] .tab {
+    background: rgba(255, 255, 255, 0.75);
+    border-color: rgba(30, 43, 69, 0.14);
+    color: var(--text-primary);
+}
+
+:root[data-theme="milk"] .tab {
+    color: var(--text-secondary);
+}
+
+:root[data-theme="milk"] .btn-secondary:hover:not(:disabled),
+:root[data-theme="milk"] .tab:hover:not(.active) {
+    background: rgba(29, 78, 216, 0.08);
+}
+
+:root[data-theme="milk"] .btn-danger {
+    background: linear-gradient(180deg, #EF4444 0%, #DC2626 100%);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+}
+
+/* ---- Inputs ---- */
+:root[data-theme="milk"] input,
+:root[data-theme="milk"] select,
+:root[data-theme="milk"] textarea {
+    border-color: rgba(30, 43, 69, 0.16);
+    color: var(--text-primary);
+}
+
+:root[data-theme="milk"] input:focus,
+:root[data-theme="milk"] select:focus,
+:root[data-theme="milk"] textarea:focus {
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+}
+
+:root[data-theme="milk"] input::placeholder {
+    color: #8A93A6;
+}
+
+:root[data-theme="milk"] select option {
+    background-color: #FFFFFF;
+    color: var(--text-primary);
+}
+
+/* ---- Cards ---- */
+:root[data-theme="milk"] .stat-card::before {
+    height: 3px;
+    left: 0;
+    right: 0;
+    background: linear-gradient(90deg, var(--butter), #60A5FA);
+    opacity: 0.85;
+}
+
+:root[data-theme="milk"] .stat-card .value {
+    color: #17233D;
+}
+
+:root[data-theme="milk"] .danger-card {
+    border-color: rgba(220, 38, 38, 0.3);
+}
+
+/* ---- Tables & lists ---- */
+:root[data-theme="milk"] th,
+:root[data-theme="milk"] td,
+:root[data-theme="milk"] .simple-list li,
+:root[data-theme="milk"] .pos-cart-title,
+:root[data-theme="milk"] .cart-totals,
+:root[data-theme="milk"] .cart-item {
+    border-color: rgba(30, 43, 69, 0.08);
+}
+
+:root[data-theme="milk"] tbody tr:hover {
+    background-color: rgba(29, 78, 216, 0.04);
+}
+
+:root[data-theme="milk"] .badge-muted {
+    background-color: rgba(30, 43, 69, 0.07);
+    color: var(--text-primary);
+}
+
+:root[data-theme="milk"] .badge-warning {
+    background-color: rgba(220, 38, 38, 0.1);
+    color: #B91C1C;
+}
+
+/* ---- POS ---- */
+:root[data-theme="milk"] .pos-product {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(30, 43, 69, 0.1);
+    box-shadow: 0 2px 8px rgba(29, 78, 216, 0.05);
+}
+
+:root[data-theme="milk"] .pos-product:hover:not(:disabled) {
+    background: #FFFFFF;
+    border-color: rgba(29, 78, 216, 0.45);
+    box-shadow: 0 8px 20px rgba(29, 78, 216, 0.12);
+}
+
+/* ---- Modals & toasts ---- */
+:root[data-theme="milk"] .modal-overlay {
+    background-color: rgba(30, 43, 69, 0.3);
+}
+
+:root[data-theme="milk"] .modal-content {
+    box-shadow: 0 24px 60px rgba(30, 43, 69, 0.22), var(--glass-highlight);
+}
+
+/* Toasts stay dark for contrast against the light page */
+:root[data-theme="milk"] #snackbar {
+    background: #1E2B45;
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: 0 12px 32px rgba(30, 43, 69, 0.3);
+}
+
+:root[data-theme="milk"] .snackbar-undo {
+    color: var(--butter);
+}
+
+:root[data-theme="milk"] .offline-banner {
+    background-color: rgba(220, 38, 38, 0.08);
+    color: #B91C1C;
+}
+
+/* ---- Fallbacks & preferences ---- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root[data-theme="milk"] #sidebar,
+    :root[data-theme="milk"] .quick-nav,
+    :root[data-theme="milk"] .card,
+    :root[data-theme="milk"] .pos-cart,
+    :root[data-theme="milk"] .login-card,
+    :root[data-theme="milk"] .modal-content {
+        background: rgba(255, 255, 255, 0.97);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root[data-theme="milk"] #sidebar,
+    :root[data-theme="milk"] .quick-nav,
+    :root[data-theme="milk"] .card,
+    :root[data-theme="milk"] .pos-cart,
+    :root[data-theme="milk"] .login-card,
+    :root[data-theme="milk"] .modal-content {
+        background: #FFFFFF;
+    }
+
+    :root[data-theme="milk"] body::after {
+        display: none;
+    }
+}
+
+.login-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+}
+
+.card > h3 + p.small {
+    margin-bottom: var(--spacing-md);
 }

@@ -12,6 +12,7 @@ A fast, mobile-first point-of-sale and inventory app for milk stores, built with
 - **Suppliers:** contact details and the products each supplier provides.
 - **Data tools:** sales and inventory CSV export (for accounting), full JSON backup, import of products/suppliers with validation, reset all data.
 - **Settings:** business name, currency symbol and tax % (shared by all devices); privacy mode to hide profit on a device.
+- **Themes:** Night Glass (dark) or Milk Store (light, milk-white and carton blue), switchable from the header on any device.
 - **Roles:** admin and staff, enforced by the database.
 
 > **Internet required.** Data lives in Supabase so every device sees the same stock and sales. The app shows a banner and blocks checkout while offline instead of risking out-of-sync stock.
@@ -52,7 +53,7 @@ Then open http://localhost:8080 and log in with a Supabase user.
 | File | Purpose |
 |---|---|
 | `index.html` | Page layout, views and modals |
-| `styles.css` | Dark glass theme (tokens from `BrandGuidelines.md`), responsive layout |
+| `styles.css` | Night Glass and Milk Store themes (tokens from `BrandGuidelines.md`), responsive layout |
 | `app.js` | UI logic: navigation, views, checkout, reports, settings, modals |
 | `storage.js` | Supabase data access (`DB` object) |
 | `utils.js` | Formatting, CSV, validation, toast helpers |
